@@ -1,6 +1,6 @@
 ---
 title: About
-description: Who is behind this site, how the list is maintained, and how you can contribute.
+description:
 key: about
 order: 6
 ---

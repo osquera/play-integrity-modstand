@@ -1,6 +1,6 @@
 ---
 title: Om siden
-description: Hvem står bag, hvordan listen vedligeholdes, og hvordan du kan bidrage.
+description:
 key: about
 order: 6
 ---
