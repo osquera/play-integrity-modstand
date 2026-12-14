@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+import {
+  languages, nav, pathFor, useTranslations, REPO_URL,
+  type Lang, type RouteKey,
+} from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  routeKey: RouteKey;
+  title: string;
+  description: string;
+}
+
+const { lang, routeKey, title, description } = Astro.props;
+const t = useTranslations(lang);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(pathFor(routeKey, lang), site).href;
+const fullTitle = routeKey === 'home' ? `${t('site.name')} — ${t('site.tagline')}` : `${title} — ${t('site.name')}`;
+const langs = Object.keys(languages) as Lang[];
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(pathFor(routeKey, l), site).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(pathFor(routeKey, 'da'), site).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#c8102e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'da' ? 'da_DK' : 'en_GB'} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('nav.skip')}</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href={pathFor('home', lang)}>
+          <span class="mark" aria-hidden="true"></span>{t('site.name')}
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {nav.map((k) => {
+              const href = pathFor(k, lang);
+              return (
+                <li><a href={href} aria-current={current === href ? 'page' : undefined}>{t(`nav.${k}`)}</a></li>
+              );
+            })}
+          </ul>
+        </nav>
+        <ul class="langs" aria-label={t('nav.language')}>
+          {langs.map((l) => (
+            <li>
+              {l === lang
+                ? <span aria-current="true">{l.toUpperCase()}</span>
+                : <a href={pathFor(routeKey, l)} hreflang={l} lang={l} title={languages[l]}>{l.toUpperCase()}</a>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p><strong>{t('site.name')}</strong> · {t('footer.notracking')}</p>
+        <p>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">{t('footer.license')}</a>
+          · <a href={REPO_URL}>{t('footer.source')}</a>
+        </p>
+        <p class="small">{t('footer.trademarks')}</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--border); }
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem;
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto;
+  }
+  .mark {
+    width: 1.1rem; height: 1.1rem; border-radius: 3px; background: var(--accent);
+    background-image:
+      linear-gradient(var(--surface), var(--surface)),
+      linear-gradient(var(--surface), var(--surface));
+    background-size: 100% 22%, 22% 100%;
+    background-position: 0 50%, 35% 0;
+    background-repeat: no-repeat;
+  }
+  nav ul, .langs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  nav a[aria-current='page'] { color: var(--text); font-weight: 600; text-decoration: none; }
+  .langs { gap: 0.5rem; font-size: 0.9rem; font-weight: 600; }
+  .langs span { color: var(--muted); }
+  nav { order: 3; width: 100%; }
+  .site-footer {
+    margin-top: 4rem; padding: 1.5rem 0; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.95rem;
+  }
+  .site-footer p { margin: 0.35rem 0; }
+  .site-footer .small { font-size: 0.85rem; }
+  .site-footer a { color: var(--muted); }
+</style>

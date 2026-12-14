@@ -1,0 +1,92 @@
+name: App report / App-indrapportering
+description: Report whether an app works without Play Integrity / Indrapportér om en app virker uden Play Integrity
+title: "[App] "
+labels: ["app-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Only report what you have tested yourself. / Tak! Indrapportér kun det, du selv har testet.
+  - type: input
+    id: name
+    attributes: { label: App name / Appens navn, placeholder: "MobilePay" }
+    validations: { required: true }
+  - type: input
+    id: developer
+    attributes: { label: Developer / Udvikler }
+    validations: { required: true }
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category / Kategori
+      options: [bank, payment, identity, transport, health, government, other]
+    validations: { required: true }
+  - type: input
+    id: country
+    attributes: { label: Country / Land (ISO code), value: "DK" }
+    validations: { required: true }
+  - type: dropdown
+    id: status
+    attributes:
+      label: Result / Resultat
+      options:
+        - blocked — app refuses to run / appen nægter at køre
+        - degraded — some features disabled / nogle funktioner slået fra
+        - works / virker
+        - works-locked-bootloader — works on an alternative OS with relocked bootloader, e.g. GrapheneOS (app accepts its attestation key) / virker på alternativt styresystem med låst bootloader
+    validations: { required: true }
+  - type: input
+    id: rom
+    attributes: { label: OS and version / Styresystem og version, placeholder: "LineageOS 23.2 (Android 16)" }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Device / Telefon (optional), placeholder: "Fairphone 5" }
+  - type: dropdown
+    id: play_services
+    attributes:
+      label: Google Play services / Google Play-tjenester
+      options: ["none / ingen", "microG", "Google (GApps)", "Unknown / Ved ikke"]
+    validations: { required: true }
+  - type: dropdown
+    id: bootloader
+    attributes:
+      label: Bootloader
+      options: ["unlocked / åben", "locked / låst", "Unknown / Ved ikke"]
+    validations: { required: true }
+  - type: dropdown
+    id: root
+    attributes:
+      label: Root (e.g. Magisk) / Root (f.eks. Magisk)
+      options: ["No / Nej", "Yes, hidden from the app / Ja, skjult for appen", "Yes / Ja", "Unknown / Ved ikke"]
+    validations: { required: true }
+  - type: input
+    id: tested
+    attributes: { label: Date tested / Testdato, placeholder: "YYYY-MM-DD" }
+    validations: { required: true }
+  - type: input
+    id: app_version
+    attributes: { label: App version (optional) }
+  - type: dropdown
+    id: web
+    attributes:
+      label: Does the service work in a web browser? / Virker tjenesten i en browser?
+      options: ["Unknown / Ved ikke", "Yes / Ja", "No / Nej"]
+  - type: input
+    id: error_message
+    attributes:
+      label: Exact error message / Præcis fejlbesked
+      description: Copy the text verbatim / Kopiér teksten ordret
+  - type: textarea
+    id: logcat
+    attributes:
+      label: logcat (strongly recommended / stærkt anbefalet)
+      description: |
+        Shows that the cause is Play Integrity, not root detection. See TESTING.md.
+        Viser, at årsagen er Play Integrity og ikke root-detektion. Se TESTING.md.
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Details / Detaljer
+      description: Error message, screenshots, links / Fejlbesked, skærmbilleder, links

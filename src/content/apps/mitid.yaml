@@ -1,0 +1,26 @@
+# Owner's own test 2026-12-11 over adb: activation is refused right after a Play Integrity request.
+name: MitID
+developer: Digitaliseringsstyrelsen / Nets
+category: identity
+country: DK
+critical: true
+status: blocked
+mechanism: play-integrity
+integrity_level: unknown  # the token is encrypted; only MitID's server sees Google's verdict
+tested: 2026-12-12
+rom: LineageOS 24 (unofficial)
+android_version: 17
+device: Unihertz Jelly Star
+play_services: microg     # microG 0.3.18
+bootloader: unlocked
+root: hidden              # first test with Magisk; retested 2026-12-12 with Magisk removed and only KernelSU in the kernel (no manager app, app not granted root): still blocked
+app_version: "3.8.0"
+evidence:
+  error_message: "MitID appen kan ikke aktiveres. Aktivering kan ikke gennemføres på din telefon. Det kan skyldes: - Din telefon eller tablet kan være rooted eller kompromitteret. - Appen er installeret udenom Google Play. - Din version af Google Play er for gammel. - Din telefon eller tablet understøtter ikke Google Play Services."
+  logcat: |
+    PlayCore: IntegrityService : requestIntegrityToken(IntegrityTokenRequest{nonce=…, cloudProjectNumber=null})
+    IntegrityService: Running DroidGuard (flow: pia_attest_e1, data: {pkg_key=dk.mitid.app.android, …})
+    IntegrityService: requestIntegrityToken() success for dk.mitid.app.android
+notes:
+  da: Appen beder om et Play Integrity-svar ved aktivering og afviser derefter at blive aktiveret. Fejlbeskeden nævner selv Google Play og Google Play Services som mulige årsager.
+  en: The app requests a Play Integrity verdict during activation and then refuses to activate. The error message itself names Google Play and Google Play Services as possible causes.

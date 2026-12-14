@@ -1,0 +1,23 @@
+# Source: jelly_star_lineageos_port/HANDOVER.md §6–7 (tests 2026-10-12/13).
+name: MobilePay
+developer: Vipps MobilePay
+category: payment
+country: DK
+critical: true
+status: blocked
+mechanism: play-integrity
+integrity_level: unknown  # fails even with NO_INTEGRITY ("not even Basic"); which level it requires is not known
+tested: 2026-10-13
+rom: LineageOS 23.2 (unofficial)
+android_version: 16
+device: Unihertz Jelly Star
+play_services: microg     # microG 0.3.17
+bootloader: unlocked      # cannot be relocked on this device with a custom OS
+root: hidden              # Magisk, MobilePay and microG on the DenyList; verdict unchanged with/without hiding
+evidence:
+  # error_message: TODO — paste the app's exact on-screen text (notes record "There is an issue" at login)
+  logcat: |
+    requestIntegrityToken() success for dk.danskebank.mobilepay
+notes:
+  da: Appen henter et Play Integrity-svar via microG. Googles dom er NO_INTEGRITY, og login afvises. Med Play Integrity slået fra i microG afviser appen med en besked om en ændret enhed. Gentagne forsøg udløser en midlertidig spærring (E4010).
+  en: The app requests a Play Integrity verdict through microG. Google's verdict is NO_INTEGRITY, and login is refused. With Play Integrity turned off in microG, the app refuses with a message about a modified device. Repeated attempts trigger a temporary lockout (E4010).

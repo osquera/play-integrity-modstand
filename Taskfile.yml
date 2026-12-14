@@ -1,0 +1,98 @@
+# https://taskfile.dev
+version: '3'
+
+vars:
+  PORT: 4321
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  install:
+    desc: Install npm dependencies (skipped when up to date)
+    sources:
+      - package.json
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci
+
+  dev:
+    desc: Start the dev server with hot reload
+    deps: [install]
+    cmds:
+      - npx astro dev --port {{.PORT}}
+
+  build:
+    desc: Build the static site into dist/ (fails on invalid app entries)
+    deps: [install]
+    cmds:
+      - npx astro build
+
+  preview:
+    desc: Build, then serve dist/ locally like production
+    deps: [build]
+    cmds:
+      - npx astro preview --port {{.PORT}}
+
+  verify:
+    desc: Build, then check dist/ has no scripts, inline styles or third-party assets
+    deps: [build]
+    silent: true
+    cmds:
+      - |
+        fail=0
+        if grep -rl '<script' dist --include='*.html'; then
+          echo "✗ <script> tags found (site should ship no JavaScript)"; fail=1
+        fi
+        if grep -rlE '<style|style="' dist --include='*.html'; then
+          echo "✗ inline styles found (blocked by CSP in public/_headers)"; fail=1
+        fi
+        if grep -rhoE '<(link|img|script|iframe|source)[^>]+(src|href)="https?://[^"]+"' dist --include='*.html' \
+            | grep -vE 'rel="(canonical|alternate|license)"'; then
+          echo "✗ third-party assets found (site should load nothing external)"; fail=1
+        fi
+        [ "$fail" -eq 0 ] && echo "✓ dist/ is script-free, inline-style-free and self-contained"
+        exit $fail
+
+  new-app:
+    desc: "Create a new app entry from the template (usage: task new-app -- mobilepay)"
+    vars:
+      FILE: src/content/apps/{{.CLI_ARGS}}.yaml
+    preconditions:
+      - sh: '[ ! -e {{.FILE}} ]'
+        msg: '{{.FILE}} already exists'
+      - sh: 'echo "{{.CLI_ARGS}}" | grep -qE "^[a-z0-9]+(-[a-z0-9]+)*$"'
+        msg: 'Use a lowercase-dashed name, e.g. "danske-bank"'
+    cmds:
+      - |
+        sed '/^# /d' src/content/apps/_template.yaml | sed "s/^tested: .*/tested: $(date +%F)/" > {{.FILE}}
+      - echo "Created {{.FILE}}. Fill it in, then run 'task build'."
+    silent: true
+
+  apps:
+    desc: List all app entries with their status
+    silent: true
+    cmds:
+      - |
+        for f in src/content/apps/[!_]*.yaml; do
+          printf '%-28s %-24s %s\n' \
+            "$(sed -n 's/^name: //p' "$f")" \
+            "$(sed -n 's/^status: \([a-z-]*\).*/\1/p' "$f")" \
+            "$(sed -n 's/^tested: \([0-9-]*\).*/\1/p' "$f")"
+        done
+
+  clean:
+    desc: Remove build output and Astro cache
+    cmds:
+      - rm -rf dist .astro
+
+  clean:all:
+    desc: Remove build output, cache and node_modules
+    deps: [clean]
+    cmds:
+      - rm -rf node_modules

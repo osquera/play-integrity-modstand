@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import { useTranslations, REPO_URL, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; country?: string }
+const { lang, country } = Astro.props;
+const t = useTranslations(lang);
+
+const statusOrder = ['blocked', 'degraded', 'works-locked-bootloader', 'works'] as const;
+const categories = ['bank', 'payment', 'identity', 'transport', 'health', 'government', 'other'] as const;
+
+const apps = (await getCollection('apps'))
+  .filter((a) => !country || a.data.country === country)
+  .sort((a, b) =>
+    Number(b.data.critical) - Number(a.data.critical) ||
+    statusOrder.indexOf(a.data.status) - statusOrder.indexOf(b.data.status) ||
+    a.data.name.localeCompare(b.data.name, lang));
+
+const usedCats = categories.filter((c) => apps.some((a) => a.data.category === c));
+const usedStatuses = statusOrder.filter((s) => apps.some((a) => a.data.status === s));
+const dateFmt = new Intl.DateTimeFormat(lang === 'da' ? 'da-DK' : 'en-GB', { year: 'numeric', month: 'short' });
+const reportUrl = `${REPO_URL}/issues/new?template=app-report.yml`;
+---
+<section class="apps">
+  <p class="count"><strong>{apps.length}</strong> {t('apps.count')}</p>
+
+  {usedCats.length > 1 && (
+    <fieldset>
+      <legend>{t('apps.filter.category')}</legend>
+      <label><input type="radio" name="cat" value="all" checked /> {t('apps.filter.all')}</label>
+      {usedCats.map((c) => <label><input type="radio" name="cat" value={c} /> {t(`cat.${c}`)}</label>)}
+    </fieldset>
+  )}
+  {usedStatuses.length > 1 && (
+    <fieldset>
+      <legend>{t('apps.filter.status')}</legend>
+      <label><input type="radio" name="status" value="all" checked /> {t('apps.filter.all')}</label>
+      {usedStatuses.map((s) => <label><input type="radio" name="status" value={s} /> {t(`status.${s}`)}</label>)}
+    </fieldset>
+  )}
+
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{t('apps.name')}</th>
+        <th scope="col">{t('apps.category')}</th>
+        <th scope="col">{t('apps.status')}</th>
+        <th scope="col">{t('apps.tested')}</th>
+        <th scope="col">{t('apps.notes')}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {apps.map(({ data: a }) => (
+        <tr data-cat={a.category} data-status={a.status}>
+          <th scope="row" data-label={t('apps.name')}>
+            <span class="app-name">{a.name}</span>
+            <span class="dev">{a.developer}</span>
+            {a.critical && <span class="tag">{t('apps.critical')}</span>}
+          </th>
+          <td data-label={t('apps.category')}>{t(`cat.${a.category}`)}</td>
+          <td data-label={t('apps.status')}><span class={`status ${a.status}`}>{t(`status.${a.status}`)}</span></td>
+          <td data-label={t('apps.tested')}>
+            <time datetime={a.tested.toISOString().slice(0, 10)}>{dateFmt.format(a.tested)}</time>
+            <span class="dev">{a.rom} · Android {a.android_version}{a.device && ` · ${a.device}`}</span>
+            <span class="dev">{t('apps.playservices')}: {t(`ps.${a.play_services}`)} · {t('apps.bootloader')}: {t(`bl.${a.bootloader}`)} · {t('apps.root')}: {t(`root.${a.root}`)}</span>
+            {a.app_version && <span class="dev">{t('apps.appversion')} {a.app_version}</span>}
+          </td>
+          <td data-label={t('apps.notes')}>
+            {a.status !== 'works' && (
+              a.evidence.logcat && a.mechanism !== 'unknown'
+                ? <span class="evidence confirmed">✓ {t(`apps.confirmed.${a.mechanism}`)}</span>
+                : <span class="evidence unconfirmed">{t('apps.unconfirmed')}</span>
+            )}
+            {a.notes?.[lang] ?? a.notes?.da ?? a.notes?.en}
+            {a.evidence.error_message && <q class="errmsg">{a.evidence.error_message}</q>}
+            {a.evidence.logcat && (
+              <details><summary>logcat</summary><pre>{a.evidence.logcat}</pre></details>
+            )}
+            {a.web_alternative && <span class="dev">✓ {t('apps.web')}</span>}
+            {a.sources.length > 0 && (
+              <span class="dev">{t('apps.sources')}: {a.sources.map((s, i) => <>{i > 0 && ', '}<a href={s} rel="nofollow noopener">{i + 1}</a></>)}</span>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <p class="report"><a href={reportUrl}>{t('apps.report')}</a></p>
+</section>
+
+<style>
+  .apps { margin: 2rem 0; }
+  .count { color: var(--muted); }
+  fieldset {
+    border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0.5rem 1rem 0.75rem; margin: 0 0 1rem;
+  }
+  legend { font-weight: 600; padding: 0 0.35rem; font-size: 0.95rem; }
+  label { cursor: pointer; white-space: nowrap; font-size: 0.95rem; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+  thead th { font-size: 0.9rem; border-bottom: 2px solid var(--text); }
+  .app-name { display: block; font-weight: 700; }
+  .dev { display: block; color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+  .tag {
+    display: block; font-size: 0.8rem; color: var(--muted);
+  }
+  .status { font-weight: 600; white-space: nowrap; }
+  .status.blocked { color: var(--bad); }
+  .status.degraded { color: var(--warn); }
+  .status.works { color: var(--ok); }
+  .status.works-locked-bootloader { color: var(--info); }
+  .report { margin-top: 1rem; }
+  .evidence { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .evidence.confirmed { color: var(--ok); }
+  .evidence.unconfirmed { color: var(--muted); font-weight: 400; font-style: italic; }
+  .errmsg { display: block; margin-top: 0.35rem; font-size: 0.9rem; font-style: italic; }
+  details { margin-top: 0.35rem; font-size: 0.85rem; }
+  summary { cursor: pointer; color: var(--muted); }
+  details pre {
+    white-space: pre-wrap; word-break: break-all; margin: 0.35rem 0 0; padding: 0.5rem;
+    border: 1px solid var(--border); font-size: 0.8rem;
+  }
+
+  /* CSS-only filtering: no JavaScript needed */
+  .apps:has(input[name='cat'][value='bank']:checked) tbody tr:not([data-cat='bank']),
+  .apps:has(input[name='cat'][value='payment']:checked) tbody tr:not([data-cat='payment']),
+  .apps:has(input[name='cat'][value='identity']:checked) tbody tr:not([data-cat='identity']),
+  .apps:has(input[name='cat'][value='transport']:checked) tbody tr:not([data-cat='transport']),
+  .apps:has(input[name='cat'][value='health']:checked) tbody tr:not([data-cat='health']),
+  .apps:has(input[name='cat'][value='government']:checked) tbody tr:not([data-cat='government']),
+  .apps:has(input[name='cat'][value='other']:checked) tbody tr:not([data-cat='other']),
+  .apps:has(input[name='status'][value='blocked']:checked) tbody tr:not([data-status='blocked']),
+  .apps:has(input[name='status'][value='degraded']:checked) tbody tr:not([data-status='degraded']),
+  .apps:has(input[name='status'][value='works']:checked) tbody tr:not([data-status='works']),
+  .apps:has(input[name='status'][value='works-locked-bootloader']:checked) tbody tr:not([data-status='works-locked-bootloader']) {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    thead { display: none; }
+    table, tbody, tr, th, td { display: block; width: 100%; }
+    tr { border-bottom: 1px solid var(--border); padding: 0.5rem 0; }
+    th, td { border: 0; padding: 0.3rem 0.75rem; }
+    td::before {
+      content: attr(data-label); display: block; font-size: 0.75rem; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted);
+    }
+  }
+</style>

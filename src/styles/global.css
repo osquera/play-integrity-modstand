@@ -1,0 +1,95 @@
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #1b1b1f;
+  --muted: #55565e;
+  --border: #d0d0d0;
+  --accent: #c8102e; /* dannebrog red */
+  --accent-contrast: #ffffff;
+  --link: #0b4fa8;
+  --ok: #1d6b3a;
+  --ok-bg: #e3f3e8;
+  --warn: #8a5a00;
+  --warn-bg: #fdf1d6;
+  --bad: #a30d25;
+  --bad-bg: #fbe4e7;
+  --info: #1d4f91;
+  --info-bg: #e2ecf9;
+  --radius: 0;
+  --maxw: 60rem;
+  --prose: 44rem;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --surface: #121212;
+    --text: #ececef;
+    --muted: #a7a8b0;
+    --border: #33333b;
+    --accent: #e8334f;
+    --accent-contrast: #ffffff;
+    --link: #8cb8ff;
+    --ok: #7ad69a;
+    --ok-bg: #173323;
+    --warn: #f2c56b;
+    --warn-bg: #3a2d10;
+    --bad: #ff8a9b;
+    --bad-bg: #3d1820;
+    --info: #9cc2f5;
+    --info-bg: #172a45;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+a { color: var(--link); text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 2rem; margin: 0 0 1rem; }
+h2 { font-size: 1.4rem; margin: 2.25rem 0 0.75rem; }
+h3 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; }
+
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
+
+.skip {
+  position: absolute; left: -9999px; top: 0;
+  background: var(--accent); color: var(--accent-contrast); padding: 0.5rem 1rem; z-index: 10;
+}
+.skip:focus { left: 1rem; top: 1rem; }
+
+/* Prose (markdown pages) */
+.prose { max-width: var(--prose); }
+.prose p, .prose li { text-wrap: pretty; }
+.prose blockquote {
+  margin: 1.5rem 0; padding: 0.75rem 1.25rem;
+  border-left: 3px solid var(--border);
+}
+.prose pre {
+  white-space: pre-wrap; border: 1px solid var(--border);
+  padding: 0.75rem; font-size: 0.9rem; overflow-x: auto;
+}
+.prose code { font-size: 0.92em; }
+.prose table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+.prose th, .prose td { border-bottom: 1px solid var(--border); padding: 0.5rem; text-align: left; vertical-align: top; }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+.lead { font-size: 1.125rem; max-width: var(--prose); }
+
+/* Calls to action are plain links */
+.button { font-weight: 600; }

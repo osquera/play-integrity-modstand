@@ -1,0 +1,28 @@
+# Copy this file to <app-name>.yaml (lowercase, dashes) and fill it in, or run: task new-app -- <app-name>
+# Files starting with "_" are ignored by the site. See TESTING.md for how to collect evidence.
+name: Example Bank
+developer: Example Bank A/S
+category: bank            # bank | payment | identity | transport | health | government | other
+country: DK               # ISO 3166-1 alpha-2
+critical: true            # is this de facto critical infrastructure?
+status: blocked           # blocked | degraded | works | works-locked-bootloader
+mechanism: play-integrity  # play-integrity | bootloader | device-check (app's own root/tamper check) | unknown
+integrity_level: unknown  # basic | device | strong | unknown (if known from logcat/error message)
+tested: 2026-01-31        # date of your test (YYYY-MM-DD)
+# --- Test setup ---
+rom: LineageOS 23.2       # OS and version you tested on
+android_version: 16
+device: Example Phone 2   # optional
+play_services: microg     # none | microg | gapps | unknown
+bootloader: unlocked      # locked | unlocked | unknown
+root: none                # none | hidden (e.g. Magisk DenyList) | visible | unknown
+app_version: "1.2.3"      # optional, from Settings → Apps → <app>
+web_alternative: true     # optional: does the same service work in a browser?
+# --- Evidence that Play Integrity is the cause ---
+evidence:
+  error_message: ""       # exact text the app shows, copied verbatim
+  logcat: ""              # relevant log line(s), multi-line with "logcat: |" (see TESTING.md)
+notes:                    # optional, short; one or both languages
+  da: Appen lukker straks efter opstart.
+  en: The app closes immediately after launch.
+sources: []               # optional: links to bug reports, forum threads, screenshots

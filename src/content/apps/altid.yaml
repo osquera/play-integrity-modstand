@@ -1,0 +1,26 @@
+# Owner's own test 2026-12-13 over adb. No Play Integrity call; the app's built-in runtime protection
+# detects the unlocked bootloader (apparently via hardware key attestation: the phone's spoofed
+# "locked/green" properties do not fool it).
+name: AltID
+developer: Digitaliseringsstyrelsen
+category: identity
+country: DK
+critical: true
+status: blocked
+mechanism: bootloader
+integrity_level: unknown
+tested: 2026-12-13
+rom: LineageOS 24 (unofficial)
+android_version: 17
+device: Unihertz Jelly Star
+play_services: microg     # microG 0.3.18
+bootloader: unlocked      # cannot be relocked on this device with a custom OS
+root: hidden
+app_version: "1.3.1"
+# TODO: paste the app's exact on-screen text as error_message
+evidence:
+  logcat: |
+    E dk.digst.altid: Security threat detected: C_PRO_015 - Runtime protection. Bootloader Unlocked
+notes:
+  da: Danmarks officielle digitale identitetstegnebog (EUDI-wallet). Appen bruger ikke Play Integrity, men afviser telefonen, fordi bootloaderen er ulåst. Telefonen kan ikke låses igen med andet end producentens software, så et opdateret, frit styresystem udelukker brug af appen.
+  en: Denmark's official digital identity wallet (EUDI wallet). The app does not use Play Integrity, but rejects the phone because the bootloader is unlocked. The phone cannot be relocked with anything but the manufacturer's software, so an up-to-date free operating system rules out using the app.

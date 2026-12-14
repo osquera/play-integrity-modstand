@@ -1,0 +1,8 @@
+---
+import ContentPage from '../components/ContentPage.astro';
+import { pagePaths } from '../i18n/pages';
+
+export const getStaticPaths = () => pagePaths('da');
+const { entry } = Astro.props;
+---
+<ContentPage entry={entry} lang="da" />

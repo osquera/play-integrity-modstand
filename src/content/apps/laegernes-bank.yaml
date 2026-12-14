@@ -1,0 +1,27 @@
+# Owner's own test 2026-12-13 over adb. No Play Integrity call; the app's built-in security module
+# closes the app within ~2 s of launch and opens BEC's support page (KB0014491, "tjekpc").
+# The page URL carries a "root=" code; the exact trigger (unlocked bootloader and/or hidden root) is not shown in the log.
+name: Lægernes Bank
+developer: Lægernes Bank A/S (app by BEC)
+category: bank
+country: DK
+critical: true
+status: blocked
+mechanism: device-check
+integrity_level: unknown
+tested: 2026-12-13
+rom: LineageOS 24 (unofficial)
+android_version: 17
+device: Unihertz Jelly Star
+play_services: microg     # microG 0.3.18
+bootloader: unlocked
+root: hidden
+app_version: "11.0.1-1"
+# TODO: paste the exact text of the support page / on-screen message as error_message
+evidence:
+  logcat: |
+    I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://becprod.service-now.com/tjekpc?id=article&sysparm_article=KB0014491&… from uid 10210 (dk.bec.android.mb1.b00030.prod)
+    I ActivityManager: Process dk.bec.android.mb1.b00030.prod (pid 11650) has died
+notes:
+  da: Appen bruger ikke Play Integrity. Dens indbyggede sikkerhedsmodul lukker appen få sekunder efter start og sender brugeren videre til bankens supportside. Appen kan ikke bruges på en telefon med ulåst bootloader og et frit styresystem.
+  en: The app does not use Play Integrity. Its built-in security module closes the app seconds after launch and sends the user to the bank's support page. The app cannot be used on a phone with an unlocked bootloader and a free operating system.

@@ -1,0 +1,23 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import AppTable from './AppTable.astro';
+import type { Lang, RouteKey } from '../i18n/ui';
+
+interface Props { entry: CollectionEntry<'pages'>; lang: Lang }
+const { entry, lang } = Astro.props;
+const { Content } = await render(entry);
+const key = entry.data.key as RouteKey;
+---
+<Base lang={lang} routeKey={key} title={entry.data.title} description={entry.data.description}>
+  <article class="wrap page">
+    <h1>{entry.data.title}</h1>
+    <p class="lead">{entry.data.description}</p>
+    <div class="prose"><Content /></div>
+    {key === 'consequences' && <AppTable lang={lang} />}
+  </article>
+</Base>
+
+<style>
+  .page { padding-top: 3rem; }
+</style>

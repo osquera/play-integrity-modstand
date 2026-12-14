@@ -1,0 +1,28 @@
+# Owner's own test 2026-12-11 over adb: login refused right after a Play Integrity (Standard API) request.
+# (Older port notes, HANDOVER.md §5, had the app working.)
+name: Rejsebillet
+developer: Rejsekort & Rejseplan A/S
+category: transport
+country: DK
+critical: true
+status: blocked
+mechanism: play-integrity
+integrity_level: unknown  # the token is encrypted; only the operator's server sees Google's verdict
+tested: 2026-12-12
+rom: LineageOS 24 (unofficial)
+android_version: 17
+device: Unihertz Jelly Star
+play_services: microg     # microG 0.3.18
+bootloader: unlocked
+root: hidden              # first test with Magisk; retested 2026-12-12 with Magisk removed and only KernelSU in the kernel (no manager app, app not granted root): still blocked
+app_version: "1.7.18"
+evidence:
+  # TODO: add the rest of the on-screen text after "SMS-kode." if wanted
+  error_message: "SMS-kode ikke sendt. Mistænkelig aktivitet er blevet opdaget. Vi kunne ikke sende dig en SMS-kode. …"
+  logcat: |
+    PlayCore: StandardIntegrity : requestExpressIntegrityToken(…)
+    ExpressIntegrityService: requestExpressIntegrityToken session:ExpressIntegritySession(packageName='dk.rejsekort.rejsebillet', cloudProjectNumber=145656491484, …)
+    ExpressIntegrityService: IExpressIntegrityServiceCallback onRequestResult success
+notes:
+  da: Appen beder om et Play Integrity-svar, når man logger ind. Straks efter nægter den at sende SMS-koden med henvisning til "mistænkelig aktivitet", så man kan ikke logge ind.
+  en: The app requests a Play Integrity verdict at login. Immediately after, it refuses to send the SMS code, citing "suspicious activity", so you cannot log in.
